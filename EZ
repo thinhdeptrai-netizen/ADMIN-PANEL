@@ -1,0 +1,365 @@
+--// SAB Admin Panel v5 (RAUSENIA EDITION)
+--// Made by Th1nH Z 💖
+
+-- Xóa GUI cũ
+if game.CoreGui:FindFirstChild("SABPanel") then
+    game.CoreGui.SABPanel:Destroy()
+end
+
+local TweenService = game:GetService("TweenService")
+local VIM = game:GetService("VirtualInputManager")
+
+-- Tạo GUI
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "SABPanel"
+gui.ResetOnSpawn = false
+
+--========================================================--
+-- 🔵 TOGGLE PANEL – cyan mờ + viền rainbow
+--========================================================--
+
+local toggleBtn = Instance.new("TextButton", gui)
+toggleBtn.Size = UDim2.new(0, 55, 0, 55)
+toggleBtn.Position = UDim2.new(0.05, 0, 0.75, 0)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 255)
+toggleBtn.BackgroundTransparency = 0.35
+toggleBtn.Text = "⚙️"
+toggleBtn.TextScaled = true
+toggleBtn.Font = Enum.Font.Arcade
+toggleBtn.TextColor3 = Color3.new(1, 1, 1)
+toggleBtn.Active = true
+toggleBtn.Draggable = true
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(1,0)
+
+local rainbow = Instance.new("UIStroke", toggleBtn)
+rainbow.Thickness = 2
+rainbow.Transparency = 0.2
+task.spawn(function()
+    while true do
+        for i = 0, 1, 0.01 do
+            rainbow.Color = Color3.fromHSV(i, 1, 1)
+            task.wait(0.03)
+        end
+    end
+end)
+
+--========================================================--
+-- 🟣 GUI LỚN – đen mờ + viền tím
+--========================================================--
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0, 420, 0, 400)
+main.Position = UDim2.new(0.5, -210, 0.5, -200)
+main.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+main.BackgroundTransparency = 0.4
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+main.Visible = false
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 20)
+
+local stroke = Instance.new("UIStroke", main)
+stroke.Color = Color3.fromRGB(170, 60, 255)
+stroke.Thickness = 2
+stroke.Transparency = 0.4
+
+-- Animation mở / đóng
+local function showPanel()
+    main.Visible = true
+    main.Size = UDim2.new(0, 0, 0, 0)
+    main.Position = UDim2.new(0.5, 0, 0.5, 0)
+    TweenService:Create(main, TweenInfo.new(0.35, Enum.EasingStyle.Back), {
+        Size = UDim2.new(0, 420, 0, 400),
+        Position = UDim2.new(0.5, -210, 0.5, -200)
+    }):Play()
+end
+
+local function hidePanel()
+    local tween = TweenService:Create(main, TweenInfo.new(0.3), {
+        Size = UDim2.new(0, 0, 0, 0),
+        Position = UDim2.new(0.5, 0, 0.5, 0)
+    })
+    tween:Play()
+    tween.Completed:Connect(function()
+        main.Visible = false
+    end)
+end
+
+local opened = false
+toggleBtn.MouseButton1Click:Connect(function()
+    if opened then hidePanel() else showPanel() end
+    opened = not opened
+end)
+
+-- Title
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundTransparency = 1
+title.Text = "🧠 Admin Command Script"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextSize = 22
+title.Font = Enum.Font.Arcade
+
+-- Button Maker
+local function makeBtn(txt, col, pos)
+    local b = Instance.new("TextButton", main)
+    b.Size = UDim2.new(0.42,0,0,40)
+    b.Position = pos
+    b.BackgroundColor3 = col
+    b.Text = txt
+    b.TextColor3 = Color3.new(1,1,1)
+    b.Font = Enum.Font.Arcade
+    b.TextSize = 16
+    Instance.new("UICorner", b)
+    return b
+end
+
+local function makeBox(ph, pos, size)
+    local box = Instance.new("TextBox", main)
+    box.Size = size or UDim2.new(0.42,0,0,35)
+    box.Position = pos
+    box.PlaceholderText = ph
+    box.BackgroundColor3 = Color3.fromRGB(40,40,50)
+    box.TextColor3 = Color3.new(1,1,1)
+    box.Font = Enum.Font.Arcade
+    box.TextSize = 16
+    Instance.new("UICorner", box)
+    return box
+end
+
+-- Example Buttons
+local btnMoney   = makeBtn("💰 Set Money", Color3.fromRGB(52,199,89), UDim2.new(0.05,0,0.15,0))
+local btnRebirth = makeBtn("🔁 Set Rebirth", Color3.fromRGB(52,152,219), UDim2.new(0.53,0,0.15,0))
+local btnMorph   = makeBtn("🧠 Brainrots Morph", Color3.fromRGB(108,92,231), UDim2.new(0.05,0,0.30,0))
+local btnDup     = makeBtn("🌀 Duplicated", Color3.fromRGB(155,89,182), UDim2.new(0.53,0,0.30,0))
+local btnSpawner = makeBtn("🧬 Brainrots Spawner", Color3.fromRGB(93,173,226), UDim2.new(0.05,0,0.45,0))
+local btnLuckyUI = makeBtn("🍀 Buff Lucky", Color3.fromRGB(46,204,113), UDim2.new(0.53,0,0.45,0))
+local btnExec    = makeBtn("⚡ Execute All Event", Color3.fromRGB(241,196,15), UDim2.new(0.05,0,0.60,0))
+
+-- TextBoxes example
+local moneyBox = makeBox("Enter money...", UDim2.new(0.05,0,0.08,0))
+local rebirthBox = makeBox("Enter rebirth...", UDim2.new(0.53,0,0.08,0))
+
+--========================================================--
+-- UI nhỏ Brainrots Spawner – MADE BY RAUSENIA
+--========================================================--
+
+local function createSpawnerUI()
+    local plrGui = game.Players.LocalPlayer.PlayerGui
+    if plrGui:FindFirstChild("SPAWN_UI") then
+        plrGui.SPAWN_UI:Destroy()
+    end
+
+    local ui = Instance.new("ScreenGui", plrGui)
+    ui.Name = "SPAWN_UI"
+
+    local frame = Instance.new("Frame", ui)
+    frame.Size = UDim2.new(0, 320, 0, 250)
+    frame.Position = UDim2.new(0.5, -160, 0.5, -125)
+    frame.BackgroundColor3 = Color3.fromRGB(0,200,200)
+    frame.BackgroundTransparency = 0.2
+    frame.Active = true
+    frame.Draggable = true
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0,15)
+
+    local stroke = Instance.new("UIStroke", frame)
+    stroke.Color = Color3.fromRGB(170,60,255)
+    stroke.Thickness = 2
+    stroke.Transparency = 0.3
+
+    -- Title
+    local title = Instance.new("TextLabel", frame)
+    title.Size = UDim2.new(1,0,0,35)
+    title.Position = UDim2.new(0,0,0,5)
+    title.BackgroundTransparency = 1
+    title.Text = "MADE BY RAUSENIA"
+    title.Font = Enum.Font.Arcade
+    title.TextColor3 = Color3.new(1,1,1)
+    title.TextScaled = true
+
+    -- TextBox lớn
+    local mainBox = Instance.new("TextBox", frame)
+    mainBox.Size = UDim2.new(0.9,0,0,50)
+    mainBox.Position = UDim2.new(0.05,0,0.15,0)
+    mainBox.PlaceholderText = "Enter main input..."
+    mainBox.BackgroundColor3 = Color3.fromRGB(40,40,50)
+    mainBox.TextColor3 = Color3.new(1,1,1)
+    mainBox.Font = Enum.Font.Arcade
+    mainBox.TextScaled = true
+    Instance.new("UICorner", mainBox)
+
+    -- 2 TextBox nhỏ MUTATION / TRAIT
+    local mutationBox = Instance.new("TextBox", frame)
+    mutationBox.Size = UDim2.new(0.42,0,0,40)
+    mutationBox.Position = UDim2.new(0.05,0,0.40,0)
+    mutationBox.PlaceholderText = "MUTATION"
+    mutationBox.BackgroundColor3 = Color3.fromRGB(40,40,50)
+    mutationBox.TextColor3 = Color3.new(1,1,1)
+    mutationBox.Font = Enum.Font.Arcade
+    mutationBox.TextScaled = true
+    Instance.new("UICorner", mutationBox)
+
+    local traitBox = Instance.new("TextBox", frame)
+    traitBox.Size = UDim2.new(0.42,0,0,40)
+    traitBox.Position = UDim2.new(0.53,0,0.40,0)
+    traitBox.PlaceholderText = "TRAIT"
+    traitBox.BackgroundColor3 = Color3.fromRGB(40,40,50)
+    traitBox.TextColor3 = Color3.new(1,1,1)
+    traitBox.Font = Enum.Font.Arcade
+    traitBox.TextScaled = true
+    Instance.new("UICorner", traitBox)
+
+    -- Toggle SPAWN
+    local spawnBtn = Instance.new("TextButton", frame)
+    spawnBtn.Size = UDim2.new(0.9,0,0,50)
+    spawnBtn.Position = UDim2.new(0.05,0,0.70,0)
+    spawnBtn.BackgroundColor3 = Color3.fromRGB(60,180,80)
+    spawnBtn.Text = "SPAWN"
+    spawnBtn.TextColor3 = Color3.new(1,1,1)
+    spawnBtn.Font = Enum.Font.Arcade
+    spawnBtn.TextScaled = true
+    Instance.new("UICorner", spawnBtn)
+
+    spawnBtn.MouseButton1Click:Connect(function()
+        print("SPAWN pressed", mainBox.Text, mutationBox.Text, traitBox.Text)
+        -- add your spawner logic here
+    end)
+
+    -- Close button
+    local close = Instance.new("TextButton", frame)
+    close.Size = UDim2.new(0,28,0,28)
+    close.Position = UDim2.new(1,-33,0,5)
+    close.BackgroundColor3 = Color3.fromRGB(80,0,0)
+    close.Text = "X"
+    close.TextColor3 = Color3.new(1,1,1)
+    close.Font = Enum.Font.Arcade
+    close.TextScaled = true
+    Instance.new("UICorner", close)
+    close.MouseButton1Click:Connect(function()
+        ui:Destroy()
+    end)
+end
+
+btnSpawner.MouseButton1Click:Connect(createSpawnerUI)
+
+--========================================================--
+-- UI nhỏ Buff Lucky
+--========================================================--
+
+local function createLuckUI()
+    local plrGui = game.Players.LocalPlayer.PlayerGui
+    if plrGui:FindFirstChild("LUCK_UI") then
+        plrGui.LUCK_UI:Destroy()
+    end
+
+    local ui = Instance.new("ScreenGui", plrGui)
+    ui.Name = "LUCK_UI"
+
+    local frame = Instance.new("Frame", ui)
+    frame.Size = UDim2.new(0,350,0,220)
+    frame.Position = UDim2.new(0.5,-175,0.5,-110)
+    frame.BackgroundColor3 = Color3.fromRGB(0,150,0)
+    frame.BackgroundTransparency = 0.2
+    frame.Active = true
+    frame.Draggable = true
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0,15)
+
+    local stroke = Instance.new("UIStroke", frame)
+    stroke.Color = Color3.fromRGB(170,60,255)
+    stroke.Thickness = 2
+    stroke.Transparency = 0.3
+
+    local close = Instance.new("TextButton", frame)
+    close.Size = UDim2.new(0,30,0,30)
+    close.Position = UDim2.new(1,-38,0,8)
+    close.BackgroundColor3 = Color3.fromRGB(60,0,0)
+    close.Text = "X"
+    close.TextColor3 = Color3.new(1,1,1)
+    close.Font = Enum.Font.Arcade
+    close.TextScaled = true
+    Instance.new("UICorner", close)
+    close.MouseButton1Click:Connect(function()
+        ui:Destroy()
+    end)
+
+    local box = Instance.new("TextBox", frame)
+    box.Size = UDim2.new(0.9,0,0,50)
+    box.Position = UDim2.new(0.05,0,0.2,0)
+    box.PlaceholderText = "Enter LUCK VALUE..."
+    box.BackgroundColor3 = Color3.fromRGB(40,40,50)
+    box.TextColor3 = Color3.new(1,1,1)
+    box.Font = Enum.Font.Arcade
+    box.TextScaled = true
+    Instance.new("UICorner", box)
+
+    local btn = Instance.new("TextButton", frame)
+    btn.Size = UDim2.new(0.9,0,0,50)
+    btn.Position = UDim2.new(0.05,0,0.65,0)
+    btn.BackgroundColor3 = Color3.fromRGB(60,200,80)
+    btn.Text = "EXECUTE LUCK 🍀"
+    btn.TextColor3 = Color3.new(1,1,1)
+    btn.Font = Enum.Font.Arcade
+    btn.TextScaled = true
+    Instance.new("UICorner", btn)
+
+    local function runLuckProgress()
+        local pg = Instance.new("Frame", frame)
+        pg.Size = UDim2.new(0.9,0,0,40)
+        pg.Position = UDim2.new(0.05,0,0.85,0)
+        pg.BackgroundColor3 = Color3.fromRGB(20,20,20)
+        Instance.new("UICorner", pg)
+
+        local bar = Instance.new("Frame", pg)
+        bar.Size = UDim2.new(0,0,1,0)
+        bar.BackgroundColor3 = Color3.fromRGB(80,255,80)
+        Instance.new("UICorner", bar)
+
+        local percent = Instance.new("TextLabel", pg)
+        percent.Size = UDim2.new(1,0,1,0)
+        percent.Text = "0%"
+        percent.TextColor3 = Color3.new(1,1,1)
+        percent.BackgroundTransparency = 1
+        percent.Font = Enum.Font.Arcade
+        percent.TextScaled = true
+
+        task.spawn(function()
+            for i = 1,100 do
+                percent.Text = i.."%"
+                bar.Size = UDim2.new(i/100,0,1,0)
+                task.wait(0.05)
+            end
+            task.wait(0.3)
+            pg:Destroy()
+        end)
+    end
+    btn.MouseButton1Click:Connect(runLuckProgress)
+end
+
+btnLuckyUI.MouseButton1Click:Connect(createLuckUI)
+
+--========================================================--
+-- Example Actions
+--========================================================--
+
+btnMoney.MouseButton1Click:Connect(function()
+    print("Set Money:", moneyBox.Text)
+end)
+
+btnRebirth.MouseButton1Click:Connect(function()
+    print("Set Rebirth:", rebirthBox.Text)
+end)
+
+btnMorph.MouseButton1Click:Connect(function()
+    VIM:SendKeyEvent(true, Enum.KeyCode.K, false, game)
+    VIM:SendKeyEvent(false, Enum.KeyCode.K, false, game)
+end)
+
+btnDup.MouseButton1Click:Connect(function()
+    pcall(function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/tunadan212/Kkkk/refs/heads/main/K"))()
+    end)
+end)
+
+btnExec.MouseButton1Click:Connect(function()
+    print("Execute all events triggered")
+end)
